@@ -1,0 +1,7 @@
+// ADDED: spacing for Save and Cancel buttons
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}

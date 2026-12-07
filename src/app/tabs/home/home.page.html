@@ -10,4 +10,10 @@
       <ion-title size="large">Alle Pflanzen</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <div>
+    @for (plant of plants; track plant.id) {
+    <app-plant-card [plant]="plant"></app-plant-card>
+    }
+  </div>
 </ion-content>

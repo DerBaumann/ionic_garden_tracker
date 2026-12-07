@@ -1,13 +1,101 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title> Neue Pflanze </ion-title>
+    <!-- CHANGED: replaced ion-back-button with explicit Cancel button -->
+    <ion-buttons slot="start">
+      <ion-button (click)="onCancel()">Abbrechen</ion-button>
+    </ion-buttons>
+    <ion-title>Neue Pflanze</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Neue Pflanze</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <!-- CHANGED: bound form submission to onSave() -->
+  <form [formGroup]="form" (ngSubmit)="onSave()">
+    <ion-list inset="true">
+      <ion-item>
+        <ion-input
+          label="Name *"
+          labelPlacement="stacked"
+          placeholder="z.B. San Marzano Tomate"
+          formControlName="name"
+          errorText="Bitte einen Namen eingeben"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-textarea
+          label="Beschreibung"
+          labelPlacement="stacked"
+          placeholder="Notizen zur Pflanze..."
+          autoGrow="true"
+          formControlName="description"
+        ></ion-textarea>
+      </ion-item>
+
+      <!-- CHANGED: replaced URL text input with camera placeholder button -->
+      <ion-item>
+        <ion-label>Foto</ion-label>
+        <ion-button fill="outline" slot="end" type="button" (click)="onTakePhoto()">
+          <ion-icon name="camera-outline" slot="start"></ion-icon>
+          Foto aufnehmen
+        </ion-button>
+      </ion-item>
+
+      <ion-item>
+        <ion-input
+          label="Gießintervall (in Tagen) *"
+          labelPlacement="stacked"
+          type="number"
+          min="1"
+          formControlName="watering_interval_days"
+          errorText="Mindestens 1 Tag"
+        ></ion-input>
+      </ion-item>
+
+      <!-- ADDED: checkbox controlling the conditional fields below -->
+      <ion-item>
+        <ion-checkbox formControlName="already_exists" justify="space-between">
+          Pflanze existiert bereits (nicht frisch ausgesät)
+        </ion-checkbox>
+      </ion-item>
+
+      <!-- ADDED: conditional block shown only when `already_exists` is checked -->
+      @if (form.controls.already_exists.value) {
+      <ion-item>
+        <ion-label>Gesundheit ({{ form.controls.health.value }}/10)</ion-label>
+        <app-health-bar
+          slot="end"
+          [health]="form.controls.health.value"
+          [interactive]="true"
+          (healthChange)="form.controls.health.setValue($event)"
+        ></app-health-bar>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>Aussaatdatum</ion-label>
+        <ion-datetime-button datetime="seeding-datetime"></ion-datetime-button>
+      </ion-item>
+
+      <ion-item>
+        <ion-select label="Wachstumsphase" labelPlacement="stacked" formControlName="growth_state">
+          @for (state of growthStates; track state) {
+          <ion-select-option [value]="state"> {{ GrowthState.display(state) }} </ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      }
+    </ion-list>
+
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime id="seeding-datetime" presentation="date" formControlName="seeding_time"></ion-datetime>
+      </ng-template>
+    </ion-modal>
+
+    <!-- CHANGED: added Save and Cancel action buttons at the bottom -->
+    <div class="actions">
+      <ion-button type="submit" expand="block" [disabled]="form.invalid"> Speichern </ion-button>
+      <ion-button type="button" expand="block" fill="clear" color="medium" (click)="onCancel()"> Abbrechen </ion-button>
+    </div>
+  </form>
 </ion-content>

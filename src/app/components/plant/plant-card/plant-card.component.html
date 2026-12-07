@@ -1,0 +1,18 @@
+<ion-card class="plant-card">
+  <img [alt]="plant().name" [src]="plant().image" />
+  <ion-card-header>
+    <ion-card-title>
+      <div class="header-row">
+        <h1>{{ plant().name }}</h1>
+        <ion-text color="primary" class="growth-state">
+          {{ growthState }}
+        </ion-text>
+      </div>
+    </ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    <ion-text class="watering-info"> Nächste Bewässerung: {{ nextWatering() | date: 'dd.MM.yyyy' }} </ion-text>
+    <app-health-bar [health]="plant().health"></app-health-bar>
+  </ion-card-content>
+</ion-card>

@@ -1,0 +1,19 @@
+.health-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &.is-interactive ion-icon {
+    cursor: pointer;
+    font-size: 28px;
+  }
+
+  ion-icon {
+    font-size: 22px;
+    color: var(--ion-color-danger, #eb445a);
+
+    &.is-skull {
+      color: var(--ion-color-dark, #222428);
+    }
+  }
+}

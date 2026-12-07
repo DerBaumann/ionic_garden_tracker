@@ -1,0 +1,15 @@
+<div
+  class="health-bar"
+  [class.is-interactive]="interactive()"
+  role="img"
+  [attr.aria-label]="health() <= 0 ? 'Plant is dead' : 'Health: ' + health + ' of 10'"
+>
+  @for (icon of hearts; track $index) {
+    <ion-icon
+      [name]="icon"
+      [class.is-skull]="icon === 'skull'"
+      (click)="onHeartClick($event, $index)"
+      aria-hidden="true"
+    ></ion-icon>
+  }
+</div>

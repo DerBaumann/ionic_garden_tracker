@@ -1,6 +1,26 @@
-export type GrowthState = 'seedling' | 'germinating' | 'vegetative' | 'flower' | 'fruit';
+export type GrowthState = 'seed' | 'seedling' | 'vegetative' | 'flowering' | 'fruiting' | 'mature';
+
+export const GrowthState = {
+  display: (g: GrowthState): string => {
+    switch (g) {
+      case 'seed':
+        return 'Samen';
+      case 'seedling':
+        return 'Keimling';
+      case 'vegetative':
+        return 'Vegetativ';
+      case 'flowering':
+        return 'Blüte';
+      case 'fruiting':
+        return 'Fruchtet';
+      case 'mature':
+        return 'Reif';
+    }
+  },
+};
 
 export type Plant = {
+  id: number;
   name: string;
   description?: string;
   image: string;

@@ -10,6 +10,7 @@ export class PlantService {
 // TODO: Delete me!
 const MOCK_PLANTS: Plant[] = [
   {
+    id: 1,
     name: 'Tomate',
     image: 'https://picsum.photos/seed/tomato/600/400',
     description: 'Eine sonnenliebende Pflanze mit saftigen roten Früchten.',
@@ -23,6 +24,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-05'),
   },
   {
+    id: 2,
     name: 'Basilikum',
     image: 'https://picsum.photos/seed/basil/600/400',
     description: 'Aromatisches Küchenkraut.',
@@ -35,6 +37,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-06'),
   },
   {
+    id: 3,
     name: 'Karotte',
     image: 'https://picsum.photos/seed/carrot/600/400',
     description: 'Wurzelgemüse mit süßlichem Geschmack.',
@@ -48,6 +51,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-04'),
   },
   {
+    id: 4,
     name: 'Sonnenblume',
     image: 'https://picsum.photos/seed/sunflower/600/400',
     description: 'Große gelbe Blüten, die sich nach der Sonne ausrichten.',
@@ -61,6 +65,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-03'),
   },
   {
+    id: 5,
     name: 'Erdbeere',
     image: 'https://picsum.photos/seed/strawberry/600/400',
     description: 'Beliebte Fruchtpflanze mit süßen, roten Beeren.',
@@ -74,6 +79,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-06'),
   },
   {
+    id: 6,
     name: 'Paprika',
     image: 'https://picsum.photos/seed/pepper/600/400',
     description: 'Wärmeliebendes Nachtschattengewächs mit bunten Früchten.',
@@ -87,6 +93,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-05'),
   },
   {
+    id: 7,
     name: 'Lavendel',
     image: 'https://picsum.photos/seed/lavender/600/400',
     description: 'Duftende Pflanze mit violetten Blüten.',
@@ -99,6 +106,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-11-30'),
   },
   {
+    id: 8,
     name: 'Gurke',
     image: 'https://picsum.photos/seed/cucumber/600/400',
     description: 'Schnell wachsende Kletterpflanze mit knackigen Früchten.',
@@ -112,6 +120,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-06'),
   },
   {
+    id: 9,
     name: 'Minze',
     image: 'https://picsum.photos/seed/mint/600/400',
     description: 'Robustes Kraut mit erfrischendem Aroma.',
@@ -124,6 +133,7 @@ const MOCK_PLANTS: Plant[] = [
     updated_at: new Date('2026-12-05'),
   },
   {
+    id: 10,
     name: 'Zucchini',
     image: 'https://picsum.photos/seed/zucchini/600/400',
     description: 'Ertragreiches Gemüse mit länglichen, grünen Früchten.',

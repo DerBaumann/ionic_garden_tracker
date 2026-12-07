@@ -1,0 +1,7 @@
+{
+  "name": "garden_tracker",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

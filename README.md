@@ -4,7 +4,7 @@ A mobile journal to save your plants! Written for school
 
 ## Tasks
 
-- [ ] Set up Tabs
+- [x] Set up Tabs
 - [ ] Supabase
   - [ ] Create Project
   - [ ] Create Table

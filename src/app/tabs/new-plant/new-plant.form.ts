@@ -1,21 +1,10 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 
-import type { GrowthState, Plant } from '../../models/plant/plant.model';
-
-export interface PlantFormSchema {
-  name: FormControl<string>;
-  description: FormControl<string>;
-  image: FormControl<string>;
-  watering_interval_days: FormControl<number>;
-  already_exists: FormControl<boolean>; // Controls conditional visibility of existing-plant fields
-  health: FormControl<number>;
-  seeding_time: FormControl<string>;
-  growth_state: FormControl<GrowthState>;
-}
+import type { GrowthState, Plant, PlantForm } from '../../models/plant/plant.model';
 
 // Factory function to instantiate the form with defaults & validators
-export function createPlantForm(): FormGroup<PlantFormSchema> {
-  return new FormGroup<PlantFormSchema>({
+export function createPlantForm(): FormGroup<PlantForm> {
+  return new FormGroup<PlantForm>({
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(2)],
@@ -50,7 +39,7 @@ export function createPlantForm(): FormGroup<PlantFormSchema> {
 }
 
 // Maps form values into a complete Plant object (resets conditional fields if freshly seeded)
-export function mapFormToPlant(form: FormGroup<PlantFormSchema>, id: number): Plant {
+export function mapFormToPlant(form: FormGroup<PlantForm>, id: number): Plant {
   const raw = form.getRawValue();
   const now = new Date();
 

@@ -1,10 +1,17 @@
-import { Service, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 
-import type { Plant } from '../../models/plant/plant.model';
+import type { Plant, PlantForm } from '../../models/plant/plant.model';
+import { todo } from '../../tabs/utils';
+import { SupabaseService } from '../supabase.service';
 
 @Service()
 export class PlantService {
   public plants = signal<Plant[]>(MOCK_PLANTS);
+  public supabase = inject(SupabaseService)
+
+  public savePlant(form: PlantForm): Plant {
+    todo("make table in supabase and insert form into it")
+  }
 }
 
 // TODO: Delete me!

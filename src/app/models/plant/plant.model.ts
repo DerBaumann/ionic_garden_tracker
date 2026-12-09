@@ -1,3 +1,5 @@
+import type { FormControl } from "@angular/forms";
+
 export type GrowthState = 'seed' | 'seedling' | 'vegetative' | 'flowering' | 'fruiting' | 'mature';
 
 export const GrowthState = {
@@ -33,3 +35,15 @@ export type Plant = {
   created_at: Date;
   updated_at: Date;
 };
+
+export interface PlantForm {
+  name: FormControl<string>;
+  description: FormControl<string>;
+  image: FormControl<string>;
+  watering_interval_days: FormControl<number>;
+  already_exists: FormControl<boolean>; // Controls conditional visibility of existing-plant fields
+  health: FormControl<number>;
+  seeding_time: FormControl<string>;
+  growth_state: FormControl<GrowthState>;
+}
+

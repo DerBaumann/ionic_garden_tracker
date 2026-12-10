@@ -21,6 +21,15 @@ export class PlantCardComponent {
     return baseDate;
   });
 
+  public isWateringOverdue = computed<boolean>(() => {
+    const dueDate = this.nextWatering();
+    const today = new Date();
+    const dueDay = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+    return dueDay < todayStart;
+  });
+
   get growthState(): string {
     return GrowthState.display(this.plant().growth_state);
   }

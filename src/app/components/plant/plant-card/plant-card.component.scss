@@ -34,4 +34,9 @@
     flex-direction: column;
     gap: 10px;
   }
+
+  .watering-info.overdue {
+    color: var(--ion-color-danger);
+    font-weight: 700;
+  }
 }

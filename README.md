@@ -26,6 +26,7 @@ A mobile journal to save your plants! Written for school
   - [ ] Offline Storage
 - [ ] Styling
 - [ ] Splash Screen
+- [x] Dark theme
 - [ ] Android integration
 
 ## Todos KN

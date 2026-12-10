@@ -69,7 +69,7 @@ export class NewPlantPage {
     description: new FormControl('', {
       nonNullable: true,
     }),
-    image: new FormControl('https://picsum.photos/seed/new-plant/400/300', {
+    image: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required],
     }),

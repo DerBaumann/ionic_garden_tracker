@@ -15,6 +15,8 @@ A mobile journal to save your plants! Written for school
   - [x] New
   - [x] Edit
   - [ ] Settings
+    - [ ] Benachrichtigungs Toggle
+    - [ ] Appname & Author
 - [x] Services
   - [x] PlantService
   - [x] PlantCache
@@ -24,33 +26,39 @@ A mobile journal to save your plants! Written for school
 - [x] Components
   - [x] PlantCard
   - [x] HealthBar
-  - [x] PlantForm
+  - [ ] PlantForm
+    - [ ] Bei Edit "Pflanze existiert" Checkbox entfernen
   - [x] DatePickerButton
 - Device APIs
   - [x] Camera
   - [x] Notifications
   - [ ] Offline Storage
 - [ ] Styling
-- [ ] Splash Screen
+- [x] Splash Screen
 - [x] Dark theme
-- [ ] Android integration
+- [x] Android integration
 
 ## Todos KN
+
+### App
 
 - [ ] Projektdokumentation
 - [x] Ablage und Versionierung mit GIT
 - [ ] Nachvollziehbare Projekt- und Code-Struktur
-- [ ] Intuitive Benutzeroberfläche gemäss den Interaktionsprinzipien nach ISO-9241-110
+- [x] Intuitive Benutzeroberfläche gemäss den Interaktionsprinzipien nach ISO-9241-110
 - [x] Zweckmässige und sinnvoll formulierte User Stories
 - [x] Vollständige Überprüfung der Formulareingaben mit entsprechendem Feedback
 - [x] Aussagekräftige Variablen-, Funkions- und Komponenten-Bezeichnungen
 - [x] Funktionierende Anbindung an supabase.com
-- [ ] Vollständige Implementierung der CRUD-Aktionen
+- [x] Vollständige Implementierung der CRUD-Aktionen
 - [ ] Integration der geforderten Anzahl Geräteschnittstellen
-- [ ] Integration manueller Dark-Mode
-- [ ] Mindestens 3 Ansichten mit sinnvoller Navigation
-- [ ] Abgabe lauffähige Android App (APK)
-- [ ] Thematisch passender App-Name mit App-Icon und Splash-Screen
+- [x] Integration manueller Dark-Mode
+- [x] Mindestens 3 Ansichten mit sinnvoller Navigation
+- [x] Abgabe lauffähige Android App (APK)
+- [x] Thematisch passender App-Name mit App-Icon und Splash-Screen
+
+### Rest
+
 - [ ] Präsentation
 - [ ] Arbeits- und Terminverhalten (Anzahl Verspätungen: 0)
 - [ ] Verständnisfragen (maximal 10 Punkte)

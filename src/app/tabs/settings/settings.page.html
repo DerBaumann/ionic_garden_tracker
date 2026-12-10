@@ -1,6 +1,6 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title> Einstellungen </ion-title>
+    <ion-title>Einstellungen</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -10,4 +10,26 @@
       <ion-title size="large">Einstellungen</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <ion-list inset>
+    <ion-item>
+      <ion-select
+        label="Darstellung"
+        labelPlacement="stacked"
+        interface="popover"
+        [value]="themeService.theme()"
+        [disabled]="!themeService.isReady() || isSaving()"
+        (ionChange)="updateTheme($event.detail.value)"
+      >
+        <ion-select-option value="system">Systemeinstellung</ion-select-option>
+        <ion-select-option value="light">Hell</ion-select-option>
+        <ion-select-option value="dark">Dunkel</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-list>
+
+  <ion-note class="theme-hint" color="medium">Die Systemeinstellung folgt dem Design deines Geräts.</ion-note>
+  @if (saveError()) {
+  <ion-text color="danger"><p class="theme-error">{{ saveError() }}</p></ion-text>
+  }
 </ion-content>

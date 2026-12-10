@@ -54,6 +54,15 @@
       </ion-item>
       }
     </ion-list>
+
+    <ion-button expand="block" (click)="markWatered()" [disabled]="isMarkingWatered()">
+      @if (isMarkingWatered()) {
+      <ion-spinner></ion-spinner>
+      } @else { Jetzt gegossen }
+    </ion-button>
+    @if (wateringError()) {
+    <ion-text color="danger">{{ wateringError() }}</ion-text>
+    }
   </article>
   }
 </ion-content>

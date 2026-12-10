@@ -6,6 +6,7 @@ import { SupabaseService } from '../supabase.service';
 
 import { PlantCacheService } from './plant-cache.service';
 import { PlantService } from './plant.service';
+import { WateringReminderService } from './watering-reminder.service';
 
 describe('PlantService', () => {
   let service: PlantService;
@@ -30,15 +31,22 @@ describe('PlantService', () => {
     replacePlants: vi.fn<(plants: Plant[]) => Promise<void>>(),
     upsertPlant: vi.fn<(plant: Plant) => Promise<void>>(),
   };
+  const wateringReminder = { synchronize: vi.fn<(_: Plant[]) => Promise<void>>() };
   const select = vi.fn();
   const single = vi.fn();
   const insertSelect = vi.fn(() => ({ single }));
   const insert = vi.fn(() => ({ select: insertSelect }));
-  const from = vi.fn(() => ({ select, insert }));
+  const updateSingle = vi.fn();
+  const updateSelect = vi.fn(() => ({ single: updateSingle }));
+  const updateEq = vi.fn(() => ({ select: updateSelect }));
+  const update = vi.fn(() => ({ eq: updateEq }));
+  const from = vi.fn(() => ({ select, insert, update }));
   const onlineDescriptor = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+  let cachedPlants: Plant[];
 
   beforeEach(() => {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    cachedPlants = [cachedPlant];
     cache.getPlants.mockClear();
     cache.replacePlants.mockClear();
     cache.upsertPlant.mockClear();
@@ -46,16 +54,28 @@ describe('PlantService', () => {
     single.mockClear();
     insertSelect.mockClear();
     insert.mockClear();
-    cache.getPlants.mockResolvedValue([cachedPlant]);
-    cache.replacePlants.mockResolvedValue();
-    cache.upsertPlant.mockResolvedValue();
+    updateSingle.mockClear();
+    updateSelect.mockClear();
+    updateEq.mockClear();
+    update.mockClear();
+    wateringReminder.synchronize.mockClear();
+    cache.getPlants.mockImplementation(async () => cachedPlants);
+    cache.replacePlants.mockImplementation(async (plants) => {
+      cachedPlants = plants;
+    });
+    cache.upsertPlant.mockImplementation(async (plant) => {
+      cachedPlants = [plant, ...cachedPlants.filter((cachedPlant) => cachedPlant.id !== plant.id)];
+    });
+    wateringReminder.synchronize.mockResolvedValue();
     single.mockResolvedValue({ data: remotePlant, error: null });
+    updateSingle.mockResolvedValue({ data: { ...remotePlant, last_watered: new Date() }, error: null });
     select.mockResolvedValue({ data: [remotePlant], error: null });
     from.mockClear();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: PlantCacheService, useValue: cache },
+        { provide: WateringReminderService, useValue: wateringReminder },
         { provide: SupabaseService, useValue: { client: { from } } },
       ],
     });
@@ -122,6 +142,21 @@ describe('PlantService', () => {
 
     expect(result.isOk()).toBe(true);
     expect(cache.upsertPlant).toHaveBeenCalledWith(expect.objectContaining({ id: remotePlant.id }));
+  });
+
+  it('updates last_watered and refreshes reminders when a plant is marked watered', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+
+    const result = await service.markPlantWatered(remotePlant.id);
+
+    expect(result.isOk()).toBe(true);
+    expect(cache.upsertPlant).toHaveBeenCalledWith(
+      expect.objectContaining({ id: remotePlant.id, last_watered: expect.any(Date) }),
+    );
+    expect(wateringReminder.synchronize).toHaveBeenCalledWith([
+      expect.objectContaining({ id: remotePlant.id, last_watered: expect.any(Date) }),
+      cachedPlant,
+    ]);
   });
 
   it('syncs Supabase when the Capacitor network reports reconnection', async () => {

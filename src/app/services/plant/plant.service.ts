@@ -1,4 +1,5 @@
 import { inject, Service, signal, type OnDestroy } from '@angular/core';
+import { App } from '@capacitor/app';
 import { Network } from '@capacitor/network';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { err, ok, type Result } from 'neverthrow';
@@ -7,6 +8,7 @@ import type { Plant, CreatePlant } from '../../models/plant/plant.model';
 import { SupabaseService } from '../supabase.service';
 
 import { PlantCacheService } from './plant-cache.service';
+import { WateringReminderService } from './watering-reminder.service';
 
 const PLANTS_TABLE = 'plants';
 const PLANT_IMAGES_BUCKET = 'plant-images'; // ADDED: storage bucket name
@@ -19,10 +21,24 @@ export class PlantService implements OnDestroy {
   public plants = signal<Plant[]>([]);
   public supabase = inject(SupabaseService);
   private plantCache = inject(PlantCacheService);
+  private wateringReminder = inject(WateringReminderService);
   private syncRequest: Promise<ServiceResult<Plant[]>> | undefined;
   private networkListener: { remove: () => Promise<void> } | undefined;
+  private appStateListener: { remove: () => Promise<void> } | undefined;
 
   constructor() {
+    void App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        void this.syncAfterReconnect();
+      }
+    })
+      .then((listener) => {
+        this.appStateListener = listener;
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to monitor app state:', this.toError(error).message);
+      });
+
     void Network.addListener('networkStatusChange', ({ connected }) => {
       if (connected) {
         void this.syncAfterReconnect();
@@ -40,6 +56,11 @@ export class PlantService implements OnDestroy {
     if (this.networkListener) {
       void this.networkListener.remove().catch((error: unknown) => {
         console.error('Failed to stop network monitoring:', this.toError(error).message);
+      });
+    }
+    if (this.appStateListener) {
+      void this.appStateListener.remove().catch((error: unknown) => {
+        console.error('Failed to stop app state monitoring:', this.toError(error).message);
       });
     }
   }
@@ -75,7 +96,39 @@ export class PlantService implements OnDestroy {
     } catch (cacheError) {
       console.error('Failed to cache saved plant:', this.toError(cacheError).message);
     }
+    await this.synchronizeWateringReminders(this.plants());
     return ok(created);
+  }
+
+  public async markPlantWatered(id: number): Promise<ServiceResult<Plant>> {
+    if (!(await this.isOnline())) {
+      return err(new Error('Marking a plant as watered requires an internet connection.'));
+    }
+
+    try {
+      const { data, error } = await this.supabase.client
+        .from(PLANTS_TABLE)
+        .update({ last_watered: new Date().toISOString() })
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) {
+        return err(error);
+      }
+
+      const updatedPlant = this.normalizePlant(data as Plant);
+      this.plants.update((current) => [updatedPlant, ...current.filter((plant) => plant.id !== updatedPlant.id)]);
+      try {
+        await this.plantCache.upsertPlant(updatedPlant);
+        this.plants.set(await this.plantCache.getPlants());
+      } catch (cacheError) {
+        console.error('Failed to cache watered plant:', this.toError(cacheError).message);
+      }
+      await this.synchronizeWateringReminders(this.plants());
+      return ok(updatedPlant);
+    } catch (error) {
+      return err(this.toError(error));
+    }
   }
 
   public async getPlants(): Promise<ServiceResult<Plant[]>> {
@@ -85,6 +138,9 @@ export class PlantService implements OnDestroy {
     }
 
     if (!(await this.isOnline())) {
+      if (cachedResult.isOk()) {
+        await this.synchronizeWateringReminders(cachedResult.value);
+      }
       return cachedResult;
     }
 
@@ -170,20 +226,33 @@ export class PlantService implements OnDestroy {
       } catch (cacheError) {
         console.error('Failed to cache plants from Supabase:', this.toError(cacheError).message);
       }
+      await this.synchronizeWateringReminders(plants);
       return ok(plants);
     } catch (error) {
       return this.useCacheOrError(cachedResult, this.toError(error));
     }
   }
 
-  private useCacheOrError(cachedResult: ServiceResult<Plant[]>, error: ServiceError): ServiceResult<Plant[]> {
+  private async useCacheOrError(
+    cachedResult: ServiceResult<Plant[]>,
+    error: ServiceError,
+  ): Promise<ServiceResult<Plant[]>> {
     if (cachedResult.isOk()) {
       console.warn('Could not sync plants with Supabase; using cached plants:', error.message);
       this.plants.set(cachedResult.value);
+      await this.synchronizeWateringReminders(cachedResult.value);
       return cachedResult;
     }
 
     return err(error);
+  }
+
+  private async synchronizeWateringReminders(plants: Plant[]): Promise<void> {
+    try {
+      await this.wateringReminder.synchronize(plants);
+    } catch (error) {
+      console.error('Failed to schedule watering reminders:', this.toError(error).message);
+    }
   }
 
   private async isOnline(): Promise<boolean> {

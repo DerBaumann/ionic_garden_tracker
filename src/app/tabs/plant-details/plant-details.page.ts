@@ -3,6 +3,7 @@ import { Component, computed, inject, signal, type OnInit } from '@angular/core'
 import { ActivatedRoute } from '@angular/router';
 import {
   IonBackButton,
+  IonButton,
   IonButtons,
   IonContent,
   IonHeader,
@@ -10,6 +11,7 @@ import {
   IonLabel,
   IonList,
   IonNote,
+  IonSpinner,
   IonText,
   IonTitle,
   IonToolbar,
@@ -27,6 +29,7 @@ import { PlantService } from '../../services/plant/plant.service';
     DatePipe,
     HealthBarComponent,
     IonBackButton,
+    IonButton,
     IonButtons,
     IonContent,
     IonHeader,
@@ -34,6 +37,7 @@ import { PlantService } from '../../services/plant/plant.service';
     IonLabel,
     IonList,
     IonNote,
+    IonSpinner,
     IonText,
     IonTitle,
     IonToolbar,
@@ -46,6 +50,8 @@ export class PlantDetailsPage implements OnInit {
   public plant = signal<Plant | null>(null);
   public isLoading = signal(true);
   public loadError = signal('');
+  public wateringError = signal('');
+  public isMarkingWatered = signal(false);
 
   public nextWatering = computed<Date | null>(() => {
     const plant = this.plant();
@@ -62,6 +68,22 @@ export class PlantDetailsPage implements OnInit {
     const plant = this.plant();
     return plant ? GrowthState.display(plant.growth_state) : '';
   });
+
+  public async markWatered(): Promise<void> {
+    const plant = this.plant();
+    if (!plant || this.isMarkingWatered()) {
+      return;
+    }
+
+    this.wateringError.set('');
+    this.isMarkingWatered.set(true);
+    const result = await this.plantService.markPlantWatered(plant.id);
+    this.isMarkingWatered.set(false);
+    result.match(this.plant.set, (error) => {
+      console.error('Failed to mark plant as watered:', error.message);
+      this.wateringError.set('Bewässerung konnte nicht gespeichert werden.');
+    });
+  }
 
   public async ngOnInit(): Promise<void> {
     const rawId = this.route.snapshot.paramMap.get('id');

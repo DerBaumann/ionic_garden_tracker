@@ -1,9 +1,12 @@
-import { inject, Service, signal } from '@angular/core';
+import { inject, Service, signal, type OnDestroy } from '@angular/core';
+import { Network } from '@capacitor/network';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { err, ok, type Result } from 'neverthrow';
 
 import type { Plant, CreatePlant } from '../../models/plant/plant.model';
 import { SupabaseService } from '../supabase.service';
+
+import { PlantCacheService } from './plant-cache.service';
 
 const PLANTS_TABLE = 'plants';
 const PLANT_IMAGES_BUCKET = 'plant-images'; // ADDED: storage bucket name
@@ -12,16 +15,41 @@ type ServiceError = PostgrestError | Error;
 type ServiceResult<T> = Result<T, ServiceError>;
 
 @Service()
-export class PlantService {
+export class PlantService implements OnDestroy {
   public plants = signal<Plant[]>([]);
   public supabase = inject(SupabaseService);
+  private plantCache = inject(PlantCacheService);
+  private syncRequest: Promise<ServiceResult<Plant[]>> | undefined;
+  private networkListener: { remove: () => Promise<void> } | undefined;
+
+  constructor() {
+    void Network.addListener('networkStatusChange', ({ connected }) => {
+      if (connected) {
+        void this.syncAfterReconnect();
+      }
+    })
+      .then((listener) => {
+        this.networkListener = listener;
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to monitor network status:', this.toError(error).message);
+      });
+  }
+
+  public ngOnDestroy(): void {
+    if (this.networkListener) {
+      void this.networkListener.remove().catch((error: unknown) => {
+        console.error('Failed to stop network monitoring:', this.toError(error).message);
+      });
+    }
+  }
 
   public async loadSaved(): Promise<void> {
     const result = await this.getPlants();
-    result.match(this.plants.set, (error) => {
-      this.plants.set([]);
-      console.error('Failed to load plants:', error.message);
-    });
+    result.match(
+      () => undefined,
+      (error) => console.error('Failed to load plants:', error.message),
+    );
   }
 
   public async savePlant(newPlant: CreatePlant): Promise<ServiceResult<Plant>> {
@@ -40,33 +68,160 @@ export class PlantService {
       return err(error);
     }
 
-    const created = data as Plant;
+    const created = this.normalizePlant(data as Plant);
     this.plants.update((current) => [created, ...current]);
+    try {
+      await this.plantCache.upsertPlant(created);
+    } catch (cacheError) {
+      console.error('Failed to cache saved plant:', this.toError(cacheError).message);
+    }
     return ok(created);
   }
 
   public async getPlants(): Promise<ServiceResult<Plant[]>> {
-    const { data, error } = await this.supabase.client.from(PLANTS_TABLE).select('*');
-    if (error) {
-      return err(error);
+    const cachedResult = await this.readCachedPlants();
+    if (cachedResult.isOk()) {
+      this.plants.set(cachedResult.value);
     }
 
-    const plants = data as Plant[];
-    this.plants.set(plants);
-    return ok(plants);
+    if (!(await this.isOnline())) {
+      return cachedResult;
+    }
+
+    return this.syncFromSupabase(cachedResult);
+  }
+
+  private async syncFromSupabase(cachedResult: ServiceResult<Plant[]>): Promise<ServiceResult<Plant[]>> {
+    if (this.syncRequest) {
+      return this.syncRequest;
+    }
+
+    const syncRequest = this.syncPlants(cachedResult);
+    this.syncRequest = syncRequest;
+    try {
+      return await syncRequest;
+    } finally {
+      if (this.syncRequest === syncRequest) {
+        this.syncRequest = undefined;
+      }
+    }
   }
 
   public async getPlantById(id: number): Promise<ServiceResult<Plant>> {
-    const { data, error } = await this.supabase.client.from(PLANTS_TABLE).select('*').eq('id', id).maybeSingle();
-    if (error) {
-      return err(error);
+    const cachedResult = await this.readCachedPlants();
+    const cachedPlant = cachedResult.isOk() ? cachedResult.value.find((plant) => plant.id === id) : undefined;
+
+    if (!(await this.isOnline())) {
+      return cachedPlant
+        ? ok(cachedPlant)
+        : err(cachedResult.isErr() ? cachedResult.error : new Error(`Plant ${id} not found`));
     }
 
-    if (!data) {
-      return err(new Error(`Plant ${id} not found`));
+    try {
+      const { data, error } = await this.supabase.client.from(PLANTS_TABLE).select('*').eq('id', id).maybeSingle();
+      if (error) {
+        if (cachedPlant) {
+          console.warn(`Could not load plant ${id} from Supabase; using cached plant:`, error.message);
+          return ok(cachedPlant);
+        }
+        return err(error);
+      }
+
+      if (!data) {
+        return err(new Error(`Plant ${id} not found`));
+      }
+
+      const plant = this.normalizePlant(data as Plant);
+      try {
+        await this.plantCache.upsertPlant(plant);
+      } catch (cacheError) {
+        console.error('Failed to cache plant details:', this.toError(cacheError).message);
+      }
+      return ok(plant);
+    } catch (error) {
+      const requestError = this.toError(error);
+      if (cachedPlant) {
+        console.warn(`Could not load plant ${id} from Supabase; using cached plant:`, requestError.message);
+        return ok(cachedPlant);
+      }
+      return err(requestError);
+    }
+  }
+
+  private async readCachedPlants(): Promise<ServiceResult<Plant[]>> {
+    try {
+      return ok(await this.plantCache.getPlants());
+    } catch (error) {
+      return err(this.toError(error));
+    }
+  }
+
+  private async syncPlants(cachedResult: ServiceResult<Plant[]>): Promise<ServiceResult<Plant[]>> {
+    try {
+      const { data, error } = await this.supabase.client.from(PLANTS_TABLE).select('*');
+      if (error) {
+        return this.useCacheOrError(cachedResult, error);
+      }
+
+      const plants = (data as Plant[]).map((plant) => this.normalizePlant(plant));
+      this.plants.set(plants);
+      try {
+        await this.plantCache.replacePlants(plants);
+      } catch (cacheError) {
+        console.error('Failed to cache plants from Supabase:', this.toError(cacheError).message);
+      }
+      return ok(plants);
+    } catch (error) {
+      return this.useCacheOrError(cachedResult, this.toError(error));
+    }
+  }
+
+  private useCacheOrError(cachedResult: ServiceResult<Plant[]>, error: ServiceError): ServiceResult<Plant[]> {
+    if (cachedResult.isOk()) {
+      console.warn('Could not sync plants with Supabase; using cached plants:', error.message);
+      this.plants.set(cachedResult.value);
+      return cachedResult;
     }
 
-    return ok(data as Plant);
+    return err(error);
+  }
+
+  private async isOnline(): Promise<boolean> {
+    try {
+      const { connected } = await Network.getStatus();
+      return connected;
+    } catch (error) {
+      console.warn('Could not read network status; using browser status:', this.toError(error).message);
+      return typeof navigator === 'undefined' || navigator.onLine;
+    }
+  }
+
+  private async syncAfterReconnect(): Promise<void> {
+    const cachedResult = await this.readCachedPlants();
+    if (cachedResult.isOk()) {
+      this.plants.set(cachedResult.value);
+    }
+
+    const result = await this.syncFromSupabase(cachedResult);
+    result.match(
+      () => undefined,
+      (error) => console.error('Failed to sync plants after reconnecting:', error.message),
+    );
+  }
+
+  private normalizePlant(plant: Plant): Plant {
+    return {
+      ...plant,
+      last_watered: plant.last_watered ? new Date(plant.last_watered) : undefined,
+      weeks_until_harvest: plant.weeks_until_harvest ?? undefined,
+      seeding_time: new Date(plant.seeding_time),
+      created_at: new Date(plant.created_at),
+      updated_at: new Date(plant.updated_at),
+    };
+  }
+
+  private toError(error: unknown): Error {
+    return error instanceof Error ? error : new Error(String(error));
   }
 
   // ADDED: converts DataUrl to Blob, uploads to Supabase Storage, and returns a short public URL

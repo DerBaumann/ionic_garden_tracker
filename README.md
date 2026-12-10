@@ -5,23 +5,23 @@ A mobile journal to save your plants! Written for school
 ## Tasks
 
 - [x] Set up Tabs
-- [ ] Supabase
-  - [ ] Create Project
-  - [ ] Create Table
-  - [ ] Connect App to Supabase
+- [x] Supabase
+  - [x] Create Project
+  - [x] Create Table
+  - [x] Connect App to Supabase
 - [ ] Screens
-  - [ ] List
+  - [x] List
   - [ ] Details
-  - [ ] New
+  - [x] New
   - [ ] Settings
 - [ ] Services
   - [ ] PlantService
 - [ ] Components
-  - [ ] PlantCard
-  - [ ] HealthBar
-  - [ ] GrowthState
+  - [x] PlantCard
+  - [x] HealthBar
+  - [x] GrowthState
 - Device APIs
-  - [ ] Camera
+  - [x] Camera
   - [ ] Notifications
   - [ ] Offline Storage
 - [ ] Styling
@@ -31,13 +31,13 @@ A mobile journal to save your plants! Written for school
 ## Todos KN
 
 - [ ] Projektdokumentation
-- [ ] Ablage und Versionierung mit GIT
+- [x] Ablage und Versionierung mit GIT
 - [ ] Nachvollziehbare Projekt- und Code-Struktur
 - [ ] Intuitive Benutzeroberfläche gemäss den Interaktionsprinzipien nach ISO-9241-110
-- [ ] Zweckmässige und sinnvoll formulierte User Stories
-- [ ] Vollständige Überprüfung der Formulareingaben mit entsprechendem Feedback
-- [ ] Aussagekräftige Variablen-, Funkions- und Komponenten-Bezeichnungen
-- [ ] Funktionierende Anbindung an supabase.com
+- [x] Zweckmässige und sinnvoll formulierte User Stories
+- [x] Vollständige Überprüfung der Formulareingaben mit entsprechendem Feedback
+- [x] Aussagekräftige Variablen-, Funkions- und Komponenten-Bezeichnungen
+- [x] Funktionierende Anbindung an supabase.com
 - [ ] Vollständige Implementierung der CRUD-Aktionen
 - [ ] Integration der geforderten Anzahl Geräteschnittstellen
 - [ ] Integration manueller Dark-Mode

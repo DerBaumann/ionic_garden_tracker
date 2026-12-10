@@ -1,4 +1,4 @@
-import type { FormControl } from "@angular/forms";
+import type { FormControl } from '@angular/forms';
 
 export type GrowthState = 'seed' | 'seedling' | 'vegetative' | 'flowering' | 'fruiting' | 'mature';
 
@@ -46,4 +46,3 @@ export interface PlantForm {
   seeding_time: FormControl<string>;
   growth_state: FormControl<GrowthState>;
 }
-

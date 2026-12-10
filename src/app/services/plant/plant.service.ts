@@ -1,16 +1,36 @@
 import { inject, Service, signal } from '@angular/core';
+import type { PostgrestError } from '@supabase/supabase-js';
+import { err, ok, type Result } from 'neverthrow';
 
 import type { Plant, PlantForm } from '../../models/plant/plant.model';
-import { todo } from '../../tabs/utils';
 import { SupabaseService } from '../supabase.service';
+
+const PLANTS_TABLE = 'plants';
+
+type ServiceError = PostgrestError;
+type ServiceResult<T> = Result<T, ServiceError>;
 
 @Service()
 export class PlantService {
   public plants = signal<Plant[]>(MOCK_PLANTS);
-  public supabase = inject(SupabaseService)
+  public supabase = inject(SupabaseService);
 
-  public savePlant(form: PlantForm): Plant {
-    todo("make table in supabase and insert form into it")
+  public async savePlant(form: PlantForm): Promise<ServiceResult<Plant[]>> {
+    const { data, error } = await this.supabase.client.from(PLANTS_TABLE).insert(form).select('*');
+    if (error) {
+      return err(error);
+    }
+
+    return ok(data as Plant[]);
+  }
+
+  public async getPlants(): Promise<ServiceResult<Plant[]>> {
+    const { data, error } = await this.supabase.client.from(PLANTS_TABLE).select('*');
+    if (error) {
+      return err(error);
+    }
+
+    return ok(data as Plant[]);
   }
 }
 

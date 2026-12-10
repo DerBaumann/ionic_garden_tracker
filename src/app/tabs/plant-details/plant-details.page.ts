@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal, type OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  AlertController,
   IonBackButton,
   IonButton,
   IonButtons,
@@ -15,6 +16,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
+  NavController,
 } from '@ionic/angular';
 
 import { HealthBarComponent } from '../../components/plant/health-bar/health-bar.component';
@@ -43,15 +45,19 @@ import { PlantService } from '../../services/plant/plant.service';
     IonToolbar,
   ],
 })
-export class PlantDetailsPage implements OnInit {
+export class PlantDetailsPage {
   private route = inject(ActivatedRoute);
   private plantService = inject(PlantService);
+  private alertController = inject(AlertController);
+  private navController = inject(NavController);
 
   public plant = signal<Plant | null>(null);
   public isLoading = signal(true);
   public loadError = signal('');
   public wateringError = signal('');
   public isMarkingWatered = signal(false);
+  public isDeleting = signal(false);
+  public deleteError = signal('');
 
   public nextWatering = computed<Date | null>(() => {
     const plant = this.plant();
@@ -85,7 +91,52 @@ export class PlantDetailsPage implements OnInit {
     });
   }
 
-  public async ngOnInit(): Promise<void> {
+  public async editPlant(): Promise<void> {
+    const plant = this.plant();
+    if (plant) {
+      await this.navController.navigateForward(`/tabs/plant/${plant.id}/edit`);
+    }
+  }
+
+  public async confirmDelete(): Promise<void> {
+    const plant = this.plant();
+    if (!plant || this.isDeleting()) {
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Pflanze löschen?',
+      message: `Möchtest du „${plant.name}“ wirklich löschen?`,
+      buttons: [
+        { text: 'Abbrechen', role: 'cancel' },
+        { text: 'Löschen', role: 'destructive', handler: () => this.deletePlant(plant.id) },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async deletePlant(id: number): Promise<void> {
+    if (this.isDeleting()) {
+      return;
+    }
+
+    this.deleteError.set('');
+    this.isDeleting.set(true);
+    const result = await this.plantService.deletePlant(id);
+    this.isDeleting.set(false);
+    result.match(
+      () => this.navController.navigateBack('/tabs/home'),
+      (error) => {
+        console.error('Failed to delete plant:', error.message);
+        this.deleteError.set('Pflanze konnte nicht gelöscht werden.');
+      },
+    );
+  }
+
+  public async ionViewWillEnter(): Promise<void> {
+    this.isLoading.set(true);
+    this.loadError.set('');
+
     const rawId = this.route.snapshot.paramMap.get('id');
     const id = Number(rawId);
     if (!rawId || !Number.isSafeInteger(id) || id < 1) {

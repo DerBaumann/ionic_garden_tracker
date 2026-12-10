@@ -20,6 +20,10 @@ export const routes: Routes = [
         loadComponent: () => import('./settings/settings.page').then((m) => m.SettingsPage),
       },
       {
+        path: 'plant/:id/edit',
+        loadComponent: () => import('./plant-edit/plant-edit.page').then((m) => m.PlantEditPage),
+      },
+      {
         path: 'plant/:id',
         loadComponent: () => import('./plant-details/plant-details.page').then((m) => m.PlantDetailsPage),
       },

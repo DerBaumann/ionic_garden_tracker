@@ -40,7 +40,11 @@ describe('PlantService', () => {
   const updateSelect = vi.fn(() => ({ single: updateSingle }));
   const updateEq = vi.fn(() => ({ select: updateSelect }));
   const update = vi.fn(() => ({ eq: updateEq }));
-  const from = vi.fn(() => ({ select, insert, update }));
+  const deleteSingle = vi.fn();
+  const deleteSelect = vi.fn(() => ({ single: deleteSingle }));
+  const deleteEq = vi.fn(() => ({ select: deleteSelect }));
+  const remove = vi.fn(() => ({ eq: deleteEq }));
+  const from = vi.fn(() => ({ select, insert, update, delete: remove }));
   const onlineDescriptor = Object.getOwnPropertyDescriptor(navigator, 'onLine');
   let cachedPlants: Plant[];
 
@@ -58,6 +62,10 @@ describe('PlantService', () => {
     updateSelect.mockClear();
     updateEq.mockClear();
     update.mockClear();
+    deleteSingle.mockClear();
+    deleteSelect.mockClear();
+    deleteEq.mockClear();
+    remove.mockClear();
     wateringReminder.synchronize.mockClear();
     cache.getPlants.mockImplementation(async () => cachedPlants);
     cache.replacePlants.mockImplementation(async (plants) => {
@@ -69,6 +77,7 @@ describe('PlantService', () => {
     wateringReminder.synchronize.mockResolvedValue();
     single.mockResolvedValue({ data: remotePlant, error: null });
     updateSingle.mockResolvedValue({ data: { ...remotePlant, last_watered: new Date() }, error: null });
+    deleteSingle.mockResolvedValue({ data: { id: remotePlant.id }, error: null });
     select.mockResolvedValue({ data: [remotePlant], error: null });
     from.mockClear();
 
@@ -157,6 +166,40 @@ describe('PlantService', () => {
       expect.objectContaining({ id: remotePlant.id, last_watered: expect.any(Date) }),
       cachedPlant,
     ]);
+  });
+
+  it('updates the plant and refreshes its cache and reminders', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    updateSingle.mockResolvedValue({ data: remotePlant, error: null });
+
+    const result = await service.updatePlant(remotePlant.id, {
+      name: 'Updated plant',
+      description: '',
+      image: remotePlant.image,
+      watering_interval_days: 7,
+      last_watered: undefined,
+      weeks_until_harvest: undefined,
+      seeding_time: remotePlant.seeding_time,
+      health: remotePlant.health,
+      growth_state: remotePlant.growth_state,
+    });
+
+    expect(result.isOk()).toBe(true);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ name: 'Updated plant', watering_interval_days: 7 }));
+    expect(cache.upsertPlant).toHaveBeenCalledWith(expect.objectContaining({ id: remotePlant.id }));
+    expect(wateringReminder.synchronize).toHaveBeenCalled();
+  });
+
+  it('deletes the plant from Supabase and local cache', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    cachedPlants = [cachedPlant, remotePlant];
+
+    const result = await service.deletePlant(remotePlant.id);
+
+    expect(result.isOk()).toBe(true);
+    expect(remove).toHaveBeenCalled();
+    expect(cache.replacePlants).toHaveBeenCalledWith([cachedPlant]);
+    expect(wateringReminder.synchronize).toHaveBeenCalledWith([cachedPlant]);
   });
 
   it('syncs Supabase when the Capacitor network reports reconnection', async () => {

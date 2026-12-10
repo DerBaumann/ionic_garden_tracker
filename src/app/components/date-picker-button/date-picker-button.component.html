@@ -13,6 +13,7 @@
     <ion-datetime
       [id]="datetimeId()"
       presentation="date"
+      [min]="min()"
       [value]="control().value || null"
       (ionChange)="onDateChange($event.detail.value)"
     ></ion-datetime>

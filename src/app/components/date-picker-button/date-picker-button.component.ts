@@ -13,6 +13,7 @@ export class DatePickerButtonComponent {
   public datetimeId = input.required<string>();
   public label = input.required<string>();
   public optional = input(false);
+  public min = input<string>();
 
   public onDateChange(value: string | string[] | null | undefined): void {
     this.control().setValue(typeof value === 'string' ? value : '');

@@ -131,6 +131,68 @@ export class PlantService implements OnDestroy {
     }
   }
 
+  public async updatePlant(id: number, updatedPlant: CreatePlant): Promise<ServiceResult<Plant>> {
+    if (!(await this.isOnline())) {
+      return err(new Error('Updating a plant requires an internet connection.'));
+    }
+
+    const uploadResult = await this.uploadImage(updatedPlant.image);
+    if (uploadResult.isErr()) {
+      return err(uploadResult.error);
+    }
+
+    try {
+      const { data, error } = await this.supabase.client
+        .from(PLANTS_TABLE)
+        .update({ ...updatedPlant, image: uploadResult.value })
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) {
+        return err(error);
+      }
+
+      const plant = this.normalizePlant(data as Plant);
+      this.plants.update((current) => [plant, ...current.filter((currentPlant) => currentPlant.id !== id)]);
+      try {
+        await this.plantCache.upsertPlant(plant);
+      } catch (cacheError) {
+        console.error('Failed to cache updated plant:', this.toError(cacheError).message);
+      }
+      await this.synchronizeWateringReminders(this.plants());
+      return ok(plant);
+    } catch (error) {
+      return err(this.toError(error));
+    }
+  }
+
+  public async deletePlant(id: number): Promise<ServiceResult<void>> {
+    if (!(await this.isOnline())) {
+      return err(new Error('Deleting a plant requires an internet connection.'));
+    }
+
+    try {
+      const { error } = await this.supabase.client.from(PLANTS_TABLE).delete().eq('id', id).select('id').single();
+      if (error) {
+        return err(error);
+      }
+
+      this.plants.update((current) => current.filter((plant) => plant.id !== id));
+      try {
+        const cachedPlants = await this.plantCache.getPlants();
+        const remainingPlants = cachedPlants.filter((plant) => plant.id !== id);
+        await this.plantCache.replacePlants(remainingPlants);
+        this.plants.set(remainingPlants);
+      } catch (cacheError) {
+        console.error('Failed to remove deleted plant from cache:', this.toError(cacheError).message);
+      }
+      await this.synchronizeWateringReminders(this.plants());
+      return ok(undefined);
+    } catch (error) {
+      return err(this.toError(error));
+    }
+  }
+
   public async getPlants(): Promise<ServiceResult<Plant[]>> {
     const cachedResult = await this.readCachedPlants();
     if (cachedResult.isOk()) {

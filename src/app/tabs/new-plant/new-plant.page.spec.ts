@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { err } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { PlantFormValue } from '../../components/plant/plant-form/plant-form.component';
 import { PlantService } from '../../services/plant/plant.service';
 
 import { NewPlantPage } from './new-plant.page';
@@ -30,9 +31,19 @@ describe('NewPlantPage', () => {
     const now = new Date('2026-12-10T12:00:00.000Z');
     vi.useFakeTimers();
     vi.setSystemTime(now);
-    component.form.patchValue({ name: 'Tomato', image: 'tomato.jpg' });
 
-    await component.onSave();
+    await component.onSave({
+      name: 'Tomato',
+      description: '',
+      image: 'tomato.jpg',
+      watering_interval_days: 3,
+      already_exists: false,
+      last_watered: '',
+      weeks_until_harvest: null,
+      health: 10,
+      seeding_time: now.toISOString(),
+      growth_state: 'seed',
+    });
 
     expect(savePlant).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -45,15 +56,20 @@ describe('NewPlantPage', () => {
 
   it('uses the optional last-watered date and harvest weeks for an existing plant', async () => {
     const lastWatered = '2026-12-01';
-    component.form.patchValue({
+    const formValue: PlantFormValue = {
       name: 'Tomato',
+      description: '',
       image: 'tomato.jpg',
+      watering_interval_days: 3,
       already_exists: true,
       last_watered: lastWatered,
       weeks_until_harvest: 6,
-    });
+      health: 10,
+      seeding_time: '2026-11-01T00:00:00.000Z',
+      growth_state: 'seed',
+    };
 
-    await component.onSave();
+    await component.onSave(formValue);
 
     expect(savePlant).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -64,13 +80,20 @@ describe('NewPlantPage', () => {
   });
 
   it('leaves last_watered unset when an existing plant has no date selected', async () => {
-    component.form.patchValue({
+    const formValue: PlantFormValue = {
       name: 'Tomato',
+      description: '',
       image: 'tomato.jpg',
+      watering_interval_days: 3,
       already_exists: true,
-    });
+      last_watered: '',
+      weeks_until_harvest: null,
+      health: 10,
+      seeding_time: '2026-11-01T00:00:00.000Z',
+      growth_state: 'seed',
+    };
 
-    await component.onSave();
+    await component.onSave(formValue);
 
     expect(savePlant).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -11,18 +11,24 @@ A mobile journal to save your plants! Written for school
   - [x] Connect App to Supabase
 - [ ] Screens
   - [x] List
-  - [ ] Details
+  - [x] Details
   - [x] New
+  - [x] Edit
   - [ ] Settings
-- [ ] Services
-  - [ ] PlantService
-- [ ] Components
+- [x] Services
+  - [x] PlantService
+  - [x] PlantCache
+  - [x] WateringReminder
+  - [x] Supabase
+  - [x] Theme
+- [x] Components
   - [x] PlantCard
   - [x] HealthBar
-  - [x] GrowthState
+  - [x] PlantForm
+  - [x] DatePickerButton
 - Device APIs
   - [x] Camera
-  - [ ] Notifications
+  - [x] Notifications
   - [ ] Offline Storage
 - [ ] Styling
 - [ ] Splash Screen

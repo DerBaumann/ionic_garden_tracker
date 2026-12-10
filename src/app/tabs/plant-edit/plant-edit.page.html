@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="plant() ? '/tabs/plant/' + plant()?.id : '/tabs/home'" text="Zurück">
+      </ion-back-button>
+    </ion-buttons>
+    <ion-title>Pflanze bearbeiten</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (isLoading()) {
+  <ion-text>Pflanze wird geladen...</ion-text>
+  } @else if (loadError()) {
+  <ion-text color="danger">{{ loadError() }}</ion-text>
+  } @else if (plant(); as selectedPlant) { @if (saveError()) {
+  <ion-text color="danger">{{ saveError() }}</ion-text>
+  }
+  <app-plant-form
+    [plant]="selectedPlant"
+    [isSaving]="isSaving()"
+    (submitted)="savePlant($event)"
+    (cancelled)="cancel()"
+  ></app-plant-form>
+  }
+</ion-content>

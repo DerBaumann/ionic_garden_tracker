@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { AlertController, NavController } from '@ionic/angular';
 import { ok } from 'neverthrow';
 import { vi } from 'vitest';
 
@@ -13,6 +14,10 @@ describe('PlantDetailsPage', () => {
   let fixture: ComponentFixture<PlantDetailsPage>;
   let component: PlantDetailsPage;
   const markPlantWatered = vi.fn();
+  const getPlantById = vi.fn();
+  const createAlert = vi.fn();
+  const presentAlert = vi.fn();
+  const navigateForward = vi.fn();
   const plant: Plant = {
     id: 12,
     name: 'Test plant',
@@ -31,12 +36,24 @@ describe('PlantDetailsPage', () => {
   beforeEach(async () => {
     markPlantWatered.mockClear();
     markPlantWatered.mockResolvedValue(ok(wateredPlant));
+    getPlantById.mockReset();
+    getPlantById.mockResolvedValue(ok(plant));
+    createAlert.mockClear();
+    presentAlert.mockClear();
+    createAlert.mockResolvedValue({ present: presentAlert });
+    navigateForward.mockClear();
     TestBed.configureTestingModule({
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '12' } } } },
+        { provide: AlertController, useValue: { create: createAlert } },
+        { provide: NavController, useValue: { navigateForward: navigateForward, navigateBack: vi.fn() } },
         {
           provide: PlantService,
-          useValue: { getPlantById: () => Promise.resolve(ok(plant)), markPlantWatered },
+          useValue: {
+            getPlantById,
+            markPlantWatered,
+            deletePlant: vi.fn(),
+          },
         },
       ],
     });
@@ -44,6 +61,7 @@ describe('PlantDetailsPage', () => {
     fixture = TestBed.createComponent(PlantDetailsPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    await component.ionViewWillEnter();
     await fixture.whenStable();
     fixture.detectChanges();
   });
@@ -61,5 +79,35 @@ describe('PlantDetailsPage', () => {
 
     expect(markPlantWatered).toHaveBeenCalledWith(plant.id);
     expect(component.plant()?.last_watered).toEqual(wateredPlant.last_watered);
+  });
+
+  it('navigates to the edit screen for the selected plant', async () => {
+    await component.editPlant();
+
+    expect(navigateForward).toHaveBeenCalledWith('/tabs/plant/12/edit');
+  });
+
+  it('reloads plant details whenever the page is entered again', async () => {
+    const updatedPlant = { ...plant, name: 'Updated plant' };
+    getPlantById.mockResolvedValueOnce(ok(updatedPlant));
+
+    await component.ionViewWillEnter();
+    fixture.detectChanges();
+
+    expect(getPlantById).toHaveBeenLastCalledWith(plant.id);
+    expect(component.plant()?.name).toBe('Updated plant');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Updated plant');
+  });
+
+  it('asks for confirmation before deleting the selected plant', async () => {
+    await component.confirmDelete();
+
+    expect(createAlert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        header: 'Pflanze löschen?',
+        buttons: expect.arrayContaining([expect.objectContaining({ text: 'Löschen', role: 'destructive' })]),
+      }),
+    );
+    expect(presentAlert).toHaveBeenCalled();
   });
 });

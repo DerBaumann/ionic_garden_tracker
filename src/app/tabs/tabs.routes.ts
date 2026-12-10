@@ -20,6 +20,10 @@ export const routes: Routes = [
         loadComponent: () => import('./settings/settings.page').then((m) => m.SettingsPage),
       },
       {
+        path: 'plant/:id',
+        loadComponent: () => import('./plant-details/plant-details.page').then((m) => m.PlantDetailsPage),
+      },
+      {
         path: '',
         redirectTo: '/tabs/home',
         pathMatch: 'full',

@@ -1,20 +1,22 @@
-<ion-card class="plant-card">
-  <img [alt]="plant().name" [src]="plant().image" />
-  <ion-card-header>
-    <ion-card-title>
-      <div class="header-row">
-        <h1>{{ plant().name }}</h1>
-        <ion-text color="primary" class="growth-state">
-          {{ growthState }}
-        </ion-text>
-      </div>
-    </ion-card-title>
-  </ion-card-header>
+<a class="plant-card-link" [routerLink]="['/tabs/plant', plant().id]" [attr.aria-label]="'Details für ' + plant().name">
+  <ion-card class="plant-card">
+    <img [alt]="plant().name" [src]="plant().image" />
+    <ion-card-header>
+      <ion-card-title>
+        <div class="header-row">
+          <h1>{{ plant().name }}</h1>
+          <ion-text color="primary" class="growth-state">
+            {{ growthState }}
+          </ion-text>
+        </div>
+      </ion-card-title>
+    </ion-card-header>
 
-  <ion-card-content>
-    <ion-text class="watering-info" [class.overdue]="isWateringOverdue()">
-      Nächste Bewässerung: {{ nextWatering() | date: 'dd.MM.yyyy' }}
-    </ion-text>
-    <app-health-bar [health]="plant().health"></app-health-bar>
-  </ion-card-content>
-</ion-card>
+    <ion-card-content>
+      <ion-text class="watering-info" [class.overdue]="isWateringOverdue()">
+        Nächste Bewässerung: {{ nextWatering() | date: 'dd.MM.yyyy' }}
+      </ion-text>
+      <app-health-bar [health]="plant().health"></app-health-bar>
+    </ion-card-content>
+  </ion-card>
+</a>

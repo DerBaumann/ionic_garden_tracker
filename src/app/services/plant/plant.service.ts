@@ -56,6 +56,19 @@ export class PlantService {
     return ok(plants);
   }
 
+  public async getPlantById(id: number): Promise<ServiceResult<Plant>> {
+    const { data, error } = await this.supabase.client.from(PLANTS_TABLE).select('*').eq('id', id).maybeSingle();
+    if (error) {
+      return err(error);
+    }
+
+    if (!data) {
+      return err(new Error(`Plant ${id} not found`));
+    }
+
+    return ok(data as Plant);
+  }
+
   // ADDED: converts DataUrl to Blob, uploads to Supabase Storage, and returns a short public URL
   private async uploadImage(imageDataUrl: string): Promise<Result<string, Error>> {
     if (!imageDataUrl.startsWith('data:')) {

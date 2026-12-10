@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonText } from '@ionic/angular';
 
 import { GrowthState, type Plant } from '../../../models/plant/plant.model';
@@ -9,7 +10,7 @@ import { HealthBarComponent } from '../health-bar/health-bar.component';
   selector: 'app-plant-card',
   templateUrl: './plant-card.component.html',
   styleUrls: ['./plant-card.component.scss'],
-  imports: [IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonText, HealthBarComponent, DatePipe],
+  imports: [IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonText, HealthBarComponent, DatePipe, RouterLink],
 })
 export class PlantCardComponent {
   public plant = input.required<Plant>();

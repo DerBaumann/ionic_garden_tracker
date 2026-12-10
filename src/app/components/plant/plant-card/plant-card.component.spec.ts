@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import type { Plant } from '../../../models/plant/plant.model';
 
@@ -10,6 +11,7 @@ describe('PlantCardComponent', () => {
   let fixture: ComponentFixture<PlantCardComponent>;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(PlantCardComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('plant', {
@@ -29,6 +31,10 @@ describe('PlantCardComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('links to the plant details page', () => {
+    expect(fixture.nativeElement.querySelector('.plant-card-link').getAttribute('href')).toBe('/tabs/plant/1');
   });
 
   it('marks watering as overdue when the due date is before today', () => {

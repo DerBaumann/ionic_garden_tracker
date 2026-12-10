@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home" text="Zurück"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ plant()?.name ?? 'Pflanzendetails' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (isLoading()) {
+  <ion-text>Pflanze wird geladen...</ion-text>
+  } @else if (loadError()) {
+  <ion-text color="danger">{{ loadError() }}</ion-text>
+  } @else if (plant(); as selectedPlant) {
+  <article class="plant-details">
+    <img class="plant-image" [src]="selectedPlant.image" [alt]="selectedPlant.name" />
+    <h1>{{ selectedPlant.name }}</h1>
+    @if (selectedPlant.description) {
+    <p class="description">{{ selectedPlant.description }}</p>
+    }
+
+    <ion-list inset="true">
+      <ion-item>
+        <ion-label>Wachstumsphase</ion-label>
+        <ion-note slot="end">{{ growthState() }}</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Gesundheit</ion-label>
+        <app-health-bar slot="end" [health]="selectedPlant.health"></app-health-bar>
+      </ion-item>
+      <ion-item>
+        <ion-label>Gießintervall</ion-label>
+        <ion-note slot="end">{{ selectedPlant.watering_interval_days }} Tage</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Nächste Bewässerung</ion-label>
+        <ion-note slot="end">{{ nextWatering() | date: 'dd.MM.yyyy' }}</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Letzte Bewässerung</ion-label>
+        <ion-note slot="end">
+          {{ selectedPlant.last_watered ? (selectedPlant.last_watered | date: 'dd.MM.yyyy') : 'Nicht erfasst' }}
+        </ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Aussaatdatum</ion-label>
+        <ion-note slot="end">{{ selectedPlant.seeding_time | date: 'dd.MM.yyyy' }}</ion-note>
+      </ion-item>
+      @if (selectedPlant.weeks_until_harvest !== undefined) {
+      <ion-item>
+        <ion-label>Wochen bis zur Ernte</ion-label>
+        <ion-note slot="end">{{ selectedPlant.weeks_until_harvest }}</ion-note>
+      </ion-item>
+      }
+    </ion-list>
+  </article>
+  }
+</ion-content>

@@ -61,6 +61,17 @@
         ></ion-input>
       </ion-item>
 
+      <ion-item>
+        <ion-input
+          label="Wochen bis zur Ernte (optional)"
+          labelPlacement="stacked"
+          type="number"
+          min="0"
+          step="1"
+          formControlName="weeks_until_harvest"
+        ></ion-input>
+      </ion-item>
+
       <!-- ADDED: checkbox controlling the conditional fields below -->
       <ion-item>
         <ion-checkbox formControlName="already_exists" justify="space-between">
@@ -80,10 +91,18 @@
         ></app-health-bar>
       </ion-item>
 
-      <ion-item>
-        <ion-label>Aussaatdatum</ion-label>
-        <ion-datetime-button datetime="seeding-datetime"></ion-datetime-button>
-      </ion-item>
+      <app-date-picker-button
+        label="Aussaatdatum"
+        datetimeId="seeding-datetime"
+        [control]="form.controls.seeding_time"
+      ></app-date-picker-button>
+
+      <app-date-picker-button
+        label="Zuletzt gegossen"
+        datetimeId="last-watered-datetime"
+        [control]="form.controls.last_watered"
+        [optional]="true"
+      ></app-date-picker-button>
 
       <ion-item>
         <ion-select label="Wachstumsphase" labelPlacement="stacked" formControlName="growth_state">
@@ -94,12 +113,6 @@
       </ion-item>
       }
     </ion-list>
-
-    <ion-modal [keepContentsMounted]="true">
-      <ng-template>
-        <ion-datetime id="seeding-datetime" presentation="date" formControlName="seeding_time"></ion-datetime>
-      </ng-template>
-    </ion-modal>
 
     <!-- CHANGED: added Save and Cancel action buttons at the bottom -->
     <div class="actions">

@@ -37,6 +37,18 @@ describe('PlantCardComponent', () => {
     expect(fixture.nativeElement.querySelector('.plant-card-link').getAttribute('href')).toBe('/tabs/plant/1');
   });
 
+  it('displays the last watering date when set', () => {
+    const lastWatered = new Date(2026, 11, 1, 12);
+    fixture.componentRef.setInput('plant', {
+      ...component.plant(),
+      last_watered: lastWatered,
+    });
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.last-watering-info').textContent).toContain('01.12.2026');
+  });
+
   it('marks watering as overdue when the due date is before today', () => {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 2);

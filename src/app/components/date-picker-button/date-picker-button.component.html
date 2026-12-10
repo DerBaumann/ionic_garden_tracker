@@ -1,0 +1,20 @@
+<ion-item>
+  <ion-label
+    >{{ label() }}
+    @if (optional()) {
+      (optional)
+    }
+  </ion-label>
+  <ion-datetime-button [datetime]="datetimeId()"></ion-datetime-button>
+</ion-item>
+
+<ion-modal [keepContentsMounted]="true">
+  <ng-template>
+    <ion-datetime
+      [id]="datetimeId()"
+      presentation="date"
+      [value]="control().value || null"
+      (ionChange)="onDateChange($event.detail.value)"
+    ></ion-datetime>
+  </ng-template>
+</ion-modal>

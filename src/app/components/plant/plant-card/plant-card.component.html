@@ -16,6 +16,10 @@
       <ion-text class="watering-info" [class.overdue]="isWateringOverdue()">
         Nächste Bewässerung: {{ nextWatering() | date: 'dd.MM.yyyy' }}
       </ion-text>
+      <ion-text class="last-watering-info">
+        Letzte Bewässerung:
+        {{ plant().last_watered ? (plant().last_watered | date: 'dd.MM.yyyy') : 'Nicht erfasst' }}
+      </ion-text>
       <app-health-bar [health]="plant().health"></app-health-bar>
     </ion-card-content>
   </ion-card>

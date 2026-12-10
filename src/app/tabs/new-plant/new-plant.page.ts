@@ -6,15 +6,12 @@ import {
   IonButtons,
   IonCheckbox, // ADDED: for `already_exists`
   IonContent,
-  IonDatetime,
-  IonDatetimeButton,
   IonHeader,
   IonIcon, // ADDED: for camera button icon
   IonInput,
   IonItem,
   IonLabel,
   IonList,
-  IonModal,
   IonSelect,
   IonSelectOption,
   IonTextarea,
@@ -26,6 +23,7 @@ import {
 import { addIcons } from 'ionicons';
 import { cameraOutline } from 'ionicons/icons'; // ADDED: camera icon
 
+import { DatePickerButtonComponent } from '../../components/date-picker-button/date-picker-button.component';
 import { HealthBarComponent } from '../../components/plant/health-bar/health-bar.component';
 import { type CreatePlant, GrowthState } from '../../models/plant/plant.model';
 import { PlantService } from '../../services/plant/plant.service';
@@ -50,12 +48,10 @@ import { PlantService } from '../../services/plant/plant.service';
     IonCheckbox, // ADDED
     IonSelect,
     IonSelectOption,
-    IonDatetimeButton,
-    IonModal,
-    IonDatetime,
     IonButton,
     IonIcon, // ADDED
     HealthBarComponent,
+    DatePickerButtonComponent,
     IonSpinner,
   ],
 })
@@ -81,6 +77,12 @@ export class NewPlantPage {
     }),
     already_exists: new FormControl(false, {
       nonNullable: true,
+    }),
+    last_watered: new FormControl('', {
+      nonNullable: true,
+    }),
+    weeks_until_harvest: new FormControl<number | null>(null, {
+      validators: [Validators.min(0), Validators.pattern(/^\d+$/)],
     }),
     health: new FormControl(10, {
       nonNullable: true,
@@ -147,12 +149,22 @@ export class NewPlantPage {
     this.isSaving.set(true);
 
     const rawForm = this.form.getRawValue();
+    let lastWatered: Date | undefined;
+    if (rawForm.already_exists) {
+      if (rawForm.last_watered) {
+        lastWatered = new Date(rawForm.last_watered);
+      }
+    } else {
+      lastWatered = new Date();
+    }
 
     const payload: CreatePlant = {
       name: rawForm.name.trim(),
       description: rawForm.description.trim(),
       image: rawForm.image,
       watering_interval_days: rawForm.watering_interval_days,
+      last_watered: lastWatered,
+      weeks_until_harvest: rawForm.weeks_until_harvest ?? undefined,
       health: rawForm.already_exists ? rawForm.health : 10,
       seeding_time: (rawForm.already_exists ? new Date(rawForm.seeding_time) : new Date())
         .toISOString()
@@ -166,6 +178,8 @@ export class NewPlantPage {
     result.match(
       (plant) => {
         console.log('Saved plant:', plant);
+        this.form.reset();
+        this.photoPreview.set('');
         this.navCtrl.navigateBack('/tabs/home');
       },
       (error) => {
@@ -177,6 +191,8 @@ export class NewPlantPage {
 
   // ADDED: explicit cancel navigation to `/tabs/home`
   public onCancel(): void {
+    this.form.reset();
+    this.photoPreview.set('');
     this.navCtrl.navigateBack('/tabs/home');
   }
 }

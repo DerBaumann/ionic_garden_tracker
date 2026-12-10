@@ -1,11 +1,14 @@
-DROP TABLE IF EXISTS plant;
+DROP TABLE plant;
+
+DROP TYPE growth_state;
 
 CREATE TYPE growth_state AS ENUM (
+    'seed',
     'seedling',
-    'germinating',
     'vegetative',
-    'flower',
-    'fruit'
+    'flowering',
+    'fruiting',
+    'mature'
 );
 
 CREATE TABLE plant (
@@ -16,10 +19,10 @@ CREATE TABLE plant (
     watering_interval_days int NOT NULL,
     last_watered timestamp,
     weeks_until_harvest int,
-    seeding_time date NOT NULL, -- alter kann daraus berechnet werden
-    health int NOT NULL, -- 0 - 10
-    growth_state growth_state NOT NULL,
-    created_at timestamp NOT NULL,
-    updated_at timestamp NOT NULL
+    seeding_time date NOT NULL DEFAULT now(), -- alter kann daraus berechnet werden
+    health int NOT NULL DEFAULT 10, -- 0 - 10
+    growth_state growth_state NOT NULL DEFAULT 'seed',
+    created_at timestamp NOT NULL DEFAULT now(),
+    updated_at timestamp NOT NULL DEFAULT now()
 );
 

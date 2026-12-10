@@ -10,9 +10,9 @@ CREATE TYPE growth_state AS ENUM (
 
 CREATE TABLE plant (
     id serial PRIMARY KEY,
-    name string NOT NULL,
-    description string,
-    image string NOT NULL,
+    name varchar(255) NOT NULL,
+    description text,
+    image text NOT NULL,
     watering_interval_days int NOT NULL,
     last_watered timestamp,
     weeks_until_harvest int,

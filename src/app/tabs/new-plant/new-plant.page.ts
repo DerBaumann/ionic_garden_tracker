@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import {
@@ -102,6 +102,7 @@ export class NewPlantPage {
   }
 
   public photoError = '';
+  public photoPreview = signal<string>(this.form.controls.image.value);
 
   public async onTakePhoto(): Promise<void> {
     this.photoError = '';
@@ -110,15 +111,20 @@ export class NewPlantPage {
       const photo = await Camera.getPhoto({
         quality: 90,
         allowEditing: false,
-        resultType: CameraResultType.Uri,
-        source: CameraSource.Camera,
+        resultType: CameraResultType.DataUrl,
+        source: CameraSource.Prompt,
       });
 
-      if (photo.webPath) {
-        this.form.controls.image.setValue(photo.webPath);
+      console.log('Got photo', photo.dataUrl);
+      if (photo.dataUrl) {
+        console.log('Setting form image');
+        this.form.controls.image.setValue(photo.dataUrl);
+        this.photoPreview.set(photo.dataUrl);
+        console.log('Form controls image is:', this.form.controls.image.value);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      console.warn(message);
       if (!/cancel/i.test(message)) {
         this.photoError = 'Foto konnte nicht aufgenommen werden.';
       }

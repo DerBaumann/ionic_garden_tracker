@@ -40,12 +40,11 @@
           Foto aufnehmen
         </ion-button>
       </ion-item>
-      @if (form.controls.image.value) {
+      @if (photoPreview()) {
       <ion-item>
-        <img class="plant-photo" [src]="form.controls.image.value" alt="Aufgenommenes Pflanzenfoto" />
+        <img class="plant-photo" [src]="photoPreview()" alt="Aufgenommenes Pflanzenfoto" />
       </ion-item>
-      }
-      @if (photoError) {
+      } @if (photoError) {
       <ion-item>
         <ion-label color="danger">{{ photoError }}</ion-label>
       </ion-item>

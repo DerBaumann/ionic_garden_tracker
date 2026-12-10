@@ -21,12 +21,13 @@ import {
   IonTitle,
   IonToolbar,
   NavController,
+  IonSpinner,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cameraOutline } from 'ionicons/icons'; // ADDED: camera icon
 
 import { HealthBarComponent } from '../../components/plant/health-bar/health-bar.component';
-import { GrowthState, type PlantForm } from '../../models/plant/plant.model';
+import { type CreatePlant, GrowthState } from '../../models/plant/plant.model';
 import { PlantService } from '../../services/plant/plant.service';
 
 @Component({
@@ -55,13 +56,14 @@ import { PlantService } from '../../services/plant/plant.service';
     IonButton,
     IonIcon, // ADDED
     HealthBarComponent,
+    IonSpinner,
   ],
 })
 export class NewPlantPage {
   private navCtrl = inject(NavController);
   private plantService = inject(PlantService);
 
-  public form = new FormGroup<PlantForm>({
+  public form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(2)],
@@ -101,15 +103,18 @@ export class NewPlantPage {
     addIcons({ cameraOutline }); // ADDED
   }
 
-  public photoError = '';
+  public photoError = signal('');
+  public saveError = signal('');
+  public isSaving = signal(false);
   public photoPreview = signal<string>(this.form.controls.image.value);
 
   public async onTakePhoto(): Promise<void> {
-    this.photoError = '';
+    this.photoError.set('');
 
     try {
       const photo = await Camera.getPhoto({
-        quality: 90,
+        quality: 75,
+        width: 1200,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
         source: CameraSource.Prompt,
@@ -126,22 +131,48 @@ export class NewPlantPage {
       const message = error instanceof Error ? error.message : String(error);
       console.warn(message);
       if (!/cancel/i.test(message)) {
-        this.photoError = 'Foto konnte nicht aufgenommen werden.';
+        this.photoError.set('Foto konnte nicht aufgenommen werden.');
       }
     }
   }
 
   // CHANGED: redirects to `/tabs/home` after saving
   public async onSave(): Promise<void> {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.isSaving()) {
       this.form.markAllAsTouched();
       return;
     }
 
-    const saved = this.plantService.savePlant(Object.assign(this.form.value));
-    console.log('Saved plant:', saved);
+    this.saveError.set('');
+    this.isSaving.set(true);
 
-    this.navCtrl.navigateBack('/tabs/home');
+    const rawForm = this.form.getRawValue();
+
+    const payload: CreatePlant = {
+      name: rawForm.name.trim(),
+      description: rawForm.description.trim(),
+      image: rawForm.image,
+      watering_interval_days: rawForm.watering_interval_days,
+      health: rawForm.already_exists ? rawForm.health : 10,
+      seeding_time: (rawForm.already_exists ? new Date(rawForm.seeding_time) : new Date())
+        .toISOString()
+        .split('T')[0] as unknown as Date,
+      growth_state: rawForm.already_exists ? rawForm.growth_state : 'seed',
+    };
+
+    const result = await this.plantService.savePlant(payload);
+    this.isSaving.set(false);
+
+    result.match(
+      (plant) => {
+        console.log('Saved plant:', plant);
+        this.navCtrl.navigateBack('/tabs/home');
+      },
+      (error) => {
+        console.error('Failed to save plant:', error.message);
+        this.saveError.set('Pflanze konnte nicht gespeichert werden!');
+      },
+    );
   }
 
   // ADDED: explicit cancel navigation to `/tabs/home`

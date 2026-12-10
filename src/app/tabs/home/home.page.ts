@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/angular';
+import { Component, inject, type OnInit } from '@angular/core';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonText } from '@ionic/angular';
 
 import { PlantCardComponent } from '../../components/plant/plant-card/plant-card.component';
 import type { Plant } from '../../models/plant/plant.model';
@@ -9,9 +9,9 @@ import { PlantService } from '../../services/plant/plant.service';
   selector: 'app-home',
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, PlantCardComponent],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, PlantCardComponent, IonText],
 })
-export class HomePage {
+export class HomePage implements OnInit {
   public plantService = inject(PlantService);
 
   get plants(): Plant[] {
@@ -19,4 +19,8 @@ export class HomePage {
   }
 
   constructor() {}
+
+  async ngOnInit(): Promise<void> {
+    await this.plantService.loadSaved();
+  }
 }

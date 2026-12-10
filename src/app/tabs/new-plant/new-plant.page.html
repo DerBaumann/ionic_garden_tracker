@@ -44,9 +44,9 @@
       <ion-item>
         <img class="plant-photo" [src]="photoPreview()" alt="Aufgenommenes Pflanzenfoto" />
       </ion-item>
-      } @if (photoError) {
+      } @if (photoError()) {
       <ion-item>
-        <ion-label color="danger">{{ photoError }}</ion-label>
+        <ion-label color="danger">{{ photoError() }}</ion-label>
       </ion-item>
       }
 
@@ -103,7 +103,9 @@
 
     <!-- CHANGED: added Save and Cancel action buttons at the bottom -->
     <div class="actions">
-      <ion-button type="submit" expand="block" [disabled]="form.invalid"> Speichern </ion-button>
+      <ion-button type="submit" expand="block" [disabled]="form.invalid || isSaving()">
+        Speichern @if (isSaving()) { <ion-spinner></ion-spinner> }</ion-button
+      >
       <ion-button type="button" expand="block" fill="clear" color="medium" (click)="onCancel()"> Abbrechen </ion-button>
     </div>
   </form>

@@ -12,8 +12,10 @@
   </ion-header>
 
   <div>
-    @for (plant of plants; track plant.id) {
+    @if (plants.length !== 0) { @for (plant of plants; track plant.id) {
     <app-plant-card [plant]="plant"></app-plant-card>
+    } } @else {
+    <ion-text>Keine Planzen gespeichert!</ion-text>
     }
   </div>
 </ion-content>

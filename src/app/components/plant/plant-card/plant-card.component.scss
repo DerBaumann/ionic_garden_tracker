@@ -5,9 +5,8 @@
 }
 
 .plant-card {
-  width: 320px;
-  max-width: 100%;
-  margin: 12px;
+  width: min(320px, calc(100% - 24px));
+  margin: 12px auto;
 
   img {
     width: 100%;

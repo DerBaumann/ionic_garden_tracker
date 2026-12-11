@@ -19,6 +19,7 @@
   <app-plant-form
     [plant]="selectedPlant"
     [isSaving]="isSaving()"
+    [isEdit]="true"
     (submitted)="savePlant($event)"
     (cancelled)="cancel()"
   ></app-plant-form>

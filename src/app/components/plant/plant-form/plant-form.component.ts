@@ -107,6 +107,7 @@ export const createPlantFromFormValue = (value: PlantFormValue): CreatePlant => 
 export class PlantFormComponent {
   public plant = input<Plant>();
   public isSaving = input(false);
+  public isEdit = input(false);
   public submitted = output<PlantFormValue>();
   public cancelled = output<void>();
 

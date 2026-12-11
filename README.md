@@ -26,8 +26,8 @@ A mobile journal to save your plants! Written for school
 - [x] Components
   - [x] PlantCard
   - [x] HealthBar
-  - [ ] PlantForm
-    - [ ] Bei Edit "Pflanze existiert" Checkbox entfernen
+  - [x] PlantForm
+    - [x] Bei Edit "Pflanze existiert" Checkbox entfernen
   - [x] DatePickerButton
 - Device APIs
   - [x] Camera

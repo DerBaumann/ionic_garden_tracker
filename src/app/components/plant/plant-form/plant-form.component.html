@@ -60,11 +60,17 @@
       ></ion-input>
     </ion-item>
 
-    <ion-item>
-      <ion-checkbox formControlName="already_exists" justify="space-between">
-        Pflanze existiert bereits (nicht frisch ausgesät)
-      </ion-checkbox>
-    </ion-item>
+    @if (!isEdit()) {
+      <ion-item>
+        <ion-checkbox
+          formControlName="already_exists"
+          justify="space-between"
+          [checked]="isEdit() || form.controls.already_exists.value"
+        >
+          Pflanze existiert bereits (nicht frisch ausgesät)
+        </ion-checkbox>
+      </ion-item>
+    }
 
     @if (form.controls.already_exists.value) {
       <ion-item>

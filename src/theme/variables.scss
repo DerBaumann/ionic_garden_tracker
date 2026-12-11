@@ -1,2 +1,85 @@
+@use 'sass:color';
+
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
+
+$primary-color: #73d957;
+$secondary-color: #9eff1f;
+$tertiary-color: #1fff93;
+$success-color: #30f130;
+$warning-color: #ffd21f;
+$danger-color: #ff3131;
+$light-color: #d9f4cd;
+$medium-color: #4ca626;
+$dark-color: #17320b;
+
+$light-background: color.scale($light-color, $lightness: 0%);
+$light-surface: color.scale($light-color, $lightness: -20%);
+$light-border: color.scale($medium-color, $lightness: 0%);
+$dark-background: color.scale($dark-color, $lightness: -50%);
+$dark-surface: color.scale($dark-color, $lightness: -30%);
+$dark-border: color.scale($dark-color, $lightness: 20%);
+$dark-text: color.scale($light-color, $lightness: 2%);
+
+@function to-rgb($value) {
+  @return color.channel($value, 'red', $space: rgb),
+    color.channel($value, 'green', $space: rgb),
+    color.channel($value, 'blue', $space: rgb);
+}
+
+@mixin ion-color($name, $value, $contrast) {
+  --ion-color-#{$name}: #{$value};
+  --ion-color-#{$name}-rgb: #{to-rgb($value)};
+  --ion-color-#{$name}-contrast: #{$contrast};
+  --ion-color-#{$name}-contrast-rgb: #{to-rgb($contrast)};
+  --ion-color-#{$name}-shade: #{color.scale($value, $lightness: -12%)};
+  --ion-color-#{$name}-tint: #{color.scale($value, $lightness: 12%)};
+}
+
+:root {
+  @include ion-color(primary, $primary-color, #000000);
+  @include ion-color(secondary, $secondary-color, #000000);
+  @include ion-color(tertiary, $tertiary-color, #000000);
+  @include ion-color(success, $success-color, #000000);
+  @include ion-color(warning, $warning-color, #000000);
+  @include ion-color(danger, $danger-color, #000000);
+  @include ion-color(light, $light-color, #000000);
+  @include ion-color(medium, $medium-color, #000000);
+  @include ion-color(dark, $dark-color, #ffffff);
+
+  --ion-background-color: #{$light-background};
+  --ion-background-color-rgb: #{to-rgb($light-background)};
+  --ion-text-color: #{$dark-color};
+  --ion-text-color-rgb: #{to-rgb($dark-color)};
+  --ion-item-background: #{$light-surface};
+  --ion-toolbar-background: #{$light-surface};
+  --ion-toolbar-color: #{$dark-color};
+  --ion-tab-bar-background: #{$light-surface};
+  --ion-tab-bar-background-focused: #{color.scale($light-color, $lightness: -10%)};
+  --ion-tab-bar-color: #{$dark-color};
+  --ion-tab-bar-color-selected: #{color.scale($primary-color, $lightness: -50%)};
+  --ion-card-background: #{$light-surface};
+  --ion-border-color: #{$light-border};
+  --ion-toolbar-border-color: #{$light-border};
+  --ion-tab-bar-border-color: #{$light-border};
+}
+
+.ion-palette-dark,
+.ion-palette-dark.md,
+.ion-palette-dark.ios {
+  --ion-background-color: #{$dark-background};
+  --ion-background-color-rgb: #{to-rgb($dark-background)};
+  --ion-text-color: #{$dark-text};
+  --ion-text-color-rgb: #{to-rgb($dark-text)};
+  --ion-item-background: #{$dark-surface};
+  --ion-toolbar-background: #{$dark-surface};
+  --ion-toolbar-color: #{$dark-text};
+  --ion-tab-bar-background: #{$dark-surface};
+  --ion-tab-bar-background-focused: #{$dark-border};
+  --ion-tab-bar-color: #{$dark-text};
+  --ion-tab-bar-color-selected: #{$primary-color};
+  --ion-card-background: #{$dark-surface};
+  --ion-border-color: #{$dark-border};
+  --ion-toolbar-border-color: #{$dark-border};
+  --ion-tab-bar-border-color: #{$dark-border};
+}

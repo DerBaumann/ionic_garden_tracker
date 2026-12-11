@@ -33,6 +33,9 @@ A mobile journal to save your plants! Written for school
   - [x] Camera
   - [x] Notifications
   - [ ] Offline Storage
+    - [ ] Bild Cache.
+    - [ ] Bei Neuverbindung Bilder neu laden
+    - [ ] Bei Formular Warnung anzeigen, dass die App offline ist.
 - [ ] Styling
 - [x] Splash Screen
 - [x] Dark theme

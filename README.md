@@ -16,7 +16,7 @@ A mobile journal to save your plants! Written for school
   - [x] Edit
   - [ ] Settings
     - [ ] Benachrichtigungs Toggle
-    - [ ] Appname & Author
+    - [x] Appname & Author
 - [x] Services
   - [x] PlantService
   - [x] PlantCache

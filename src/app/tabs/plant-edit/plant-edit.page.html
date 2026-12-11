@@ -1,7 +1,11 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="plant() ? '/tabs/plant/' + plant()?.id : '/tabs/home'" text="Zurück">
+      <ion-back-button
+        color="tertiary"
+        [defaultHref]="plant() ? '/tabs/plant/' + plant()?.id : '/tabs/home'"
+        text="Zurück"
+      >
       </ion-back-button>
     </ion-buttons>
     <ion-title>Pflanze bearbeiten</ion-title>
